@@ -77,15 +77,15 @@ def countWords(f, ext):
             if len(line) == 0 or line == "\n" or line == "\r":
                 continue
             # Check for SRT time lines and skip them.
-            if re.search("\d\d --> \d\d:", line):
+            if re.search(r"\d\d --> \d\d:\d\d", line):
                 continue
             # Skip lines that are just a single number.
-            if re.search("^\d+$", line):
+            if re.search(r"^\d+$", line):
                 continue
             # Check for lines that are just times and skip them.
-            if re.search("^\d\d:\d\d$", line):
+            if re.search(r"^\d\d:\d\d$", line):
                 continue
-            if re.search("^\d\d:\d\d:\d\d$", line):
+            if re.search(r"^\d\d:\d\d:\d\d$", line):
                 continue
 
             raw_words = line.split(" ")
@@ -169,7 +169,7 @@ def WordCount(argv):
 
     # Replace arguments with wildcards with their expansion.
     # If a string does not contain a wildcard, glob will return it as is.
-    file_names = list()
+    file_names = []
     for f in args.source_files:
         file_names += glob(f)
 
@@ -188,9 +188,8 @@ def WordCount(argv):
     print("Total words:" + str(total_count))
 
     # Put them in a file.
-    new_file = open(args.o, "w")
-    new_file.write(results_flat)
-    new_file.close()
+    with open(args.o, "w") as new_file:
+        new_file.write(results_flat)
 
 
 if __name__ == "__main__":

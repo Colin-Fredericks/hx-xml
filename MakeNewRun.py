@@ -1,14 +1,14 @@
-import os
-import re
-import sys
-import json
-import random
-import shutil
-import tarfile
 import argparse
 import datetime
-from statistics import median
+import json
+import os
+import random
+import re
+import shutil
+import sys
+import tarfile
 from collections import OrderedDict
+from statistics import median
 from xml.etree import ElementTree as ET
 
 instructions = """
@@ -30,6 +30,7 @@ Options:
 Last update: Feb 22nd, 2022
 """
 
+
 ######################
 # Utility Functions
 ######################
@@ -46,7 +47,7 @@ def findDictInList(lst, key, value):
 # 32-character randomized hexadecimal
 def getNewEdxFilename():
     f = ""
-    for x in range(0, 32):
+    for x in range(32):
         f = f + (hex(random.randint(0, 15))[2])
     return f
 
@@ -56,7 +57,7 @@ def edxDateToPython(date_string):
     # sometimes ends with a Z instead of +whatever
     # split on -, T, :, Z, and +
     # Resulting list is year, month, day, 24hours, minutes, seconds, something something.
-    date_list_str = re.split("-|/|T|:|\+|Z", date_string)
+    date_list_str = re.split(r"-|/|T|:|\+|Z", date_string)
     date_list = [
         int(x.replace('"', "").replace("'", "")) for x in date_list_str if len(x) > 0
     ]
@@ -179,7 +180,6 @@ def setUpDetails(args):
         "videos": {
             "num_videos": 0,
             "youtube_videos": 0,
-            "num_videos": 0,
             "num_downloadable_videos": 0,
             "num_downloadable_transcripts": 0,
             "lengths": [],
@@ -222,7 +222,7 @@ def updateTabs(details):
     run = details["run"]
 
     # Get the data from the policy.json file for this course.
-    data = dict()
+    data = {}
     policy_file = os.path.join(
         run["pathname"], "course", "policies", run["new"], "policy.json"
     )
@@ -258,12 +258,6 @@ def updateTabs(details):
                 run["pathname"], "course", "tabs", old_faq_filename
             )
             old_faq_exists = os.path.exists(old_faq_file)
-            old_faq_tab = {
-                "course_staff_only": True,
-                "name": "Old FAQ file",
-                "type": "static_tab",
-                "url_slug": old_faq_filename,
-            }
 
     new_faq_tab = {
         "course_staff_only": False,
@@ -393,7 +387,7 @@ def handlePolicies(details):
             sys.exit("Cannot find policies/" + run["old"] + " folder.")
 
     # Open policies/course_run/policy.json
-    data = dict()
+    data = {}
     with open(
         os.path.join(pathname, "course", "policies", run["new"], "policy.json")
     ) as policy_file:
@@ -439,7 +433,6 @@ def scrapeChapters(details):
         os.path.join(details["run"]["pathname"], "course", "chapter")
     ):
         for eachfile in filenames:
-
             # Get the XML for each file
             tree = ET.parse(os.path.join(dirpath, eachfile))
             root = tree.getroot()
@@ -512,7 +505,6 @@ def scrapeVerticals(details):
         os.path.join(details["run"]["pathname"], "course", "vertical")
     ):
         for eachfile in filenames:
-
             # Get the XML for each file
             tree = ET.parse(os.path.join(dirpath, eachfile))
             root = tree.getroot()
@@ -564,7 +556,6 @@ def scrapeVideos(details):
     # What % of videos are downloadable?
 
     videos = {
-        "num_videos": 0,
         "youtube_videos": 0,
         "num_videos": 0,
         "num_downloadable_videos": 0,
@@ -580,7 +571,6 @@ def scrapeVideos(details):
         os.path.join(details["run"]["pathname"], "course", "video")
     ):
         for eachfile in filenames:
-
             # Get the XML for each file
             tree = ET.parse(os.path.join(dirpath, eachfile))
             root = tree.getroot()
@@ -650,7 +640,6 @@ def scrapeProblems(details):
         os.path.join(details["run"]["pathname"], "course", "problem")
     ):
         for eachfile in filenames:
-
             # Get the XML for each file
             tree = ET.parse(os.path.join(dirpath, eachfile))
             root = tree.getroot()
@@ -771,7 +760,6 @@ def scrapeFolder(folder, details):
     ):
         right_files = [x for x in filenames if x[-(len(extension)) :] == extension]
         for eachfile in right_files:
-
             det, txt = scrapePage(dirpath, eachfile, details)
 
             if txt != False:
@@ -1039,9 +1027,8 @@ def MakeNewRun(argv):
     shutil.copy2(args.tarfile, args.tarfile[:-7] + "_backup.tar.gz")
 
     # Extract the tarball.
-    tar = tarfile.open(args.tarfile)
-    tar.extractall(args.pathname)
-    tar.close()
+    with tarfile.open(args.tarfile, "r:gz") as tar:
+        tar.extractall(args.pathname)
 
     details = setUpDetails(args)
 
