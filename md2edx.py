@@ -1,11 +1,8 @@
-import sys
-
-if sys.version_info <= (3, 0):
-    sys.exit("I am a Python 3 script. Run me with python3.")
-
-import os
 import argparse
 import glob
+import os
+import sys
+
 import markdown
 
 # Probably going to use this later to grab some specific attributes, like alt text.
@@ -27,7 +24,9 @@ Last update: August 18th 2020
 """
 
 # Main function
-def Convert_From_Markdown(args=["-h"]):
+def Convert_From_Markdown(args=None):
+    if args is None:
+        args = ["-h"]
 
     print(" Beginning conversion")
 
@@ -48,7 +47,7 @@ def Convert_From_Markdown(args=["-h"]):
     # Replace arguments with wildcards with their expansion.
     # If a string does not contain a wildcard, glob will return it as is.
     # Mostly important if we run this on Windows systems.
-    file_names = list()
+    file_names = []
     for arg in args.file_names:
         file_names += glob.glob(glob.escape(arg))
     for item in extra:
@@ -59,7 +58,7 @@ def Convert_From_Markdown(args=["-h"]):
         file_names.remove(sys.argv[0])
 
     # If one of the items is a folder, get its contents instead.
-    interior_files = list()
+    interior_files = []
     for f in file_names:
         if os.path.isdir(f):
             interior_files += glob.glob(f + "/*.md")

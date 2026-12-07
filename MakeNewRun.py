@@ -68,6 +68,7 @@ def edxDateToPython(date_string):
         date_list[3],
         date_list[4],
         date_list[5],
+        tzinfo=datetime.UTC
     )
 
 
@@ -327,8 +328,6 @@ def handleBaseFiles(details):
     root_tree = ET.parse(root_file)
     root_root = root_tree.getroot()
 
-    # Get course ID
-    course_id = root_root.attrib.get("course", "unknown")
     # Change the /course.xml file to point to the new run.
     run["old"] = root_root.attrib.get("url_name", "unknown")
     run["course_nickname"] = root_root.attrib.get("course", "unknown")
@@ -613,7 +612,6 @@ def scrapeProblems(details):
     # Count the number of problems of each assignment type
     # What % of content is gated?
     problems = {"total": 0, "ungated": 0, "solutions": 0}
-    num_solutions = 0
     problem_types = [
         "choiceresponse",
         "customresponse",
@@ -823,10 +821,10 @@ def createSummary(details):
         txt += "Course name: " + run["display_name"] + "\n"
         txt += "Identifier: " + run["id"] + " " + run["new"] + "\n"
         txt += "New Start: " + dates["new_start_edx"] + "\n"
-        if dates["new_start_py"] < datetime.datetime.now():
+        if dates["new_start_py"] < datetime.datetime.now(datetime.UTC):
             txt += "WARNING: course starts in the past\n"
         txt += "New End: " + dates["new_end_edx"] + "\n"
-        if dates["new_end_py"] < datetime.datetime.now():
+        if dates["new_end_py"] < datetime.datetime.now(datetime.UTC):
             txt += "WARNING: course ends in the past\n"
         txt += "Pacing: " + run["pacing"] + "\n"
         txt += "\n"

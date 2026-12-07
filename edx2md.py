@@ -43,7 +43,7 @@ def Convert_To_Markdown(args=["-h"]):
     # Replace arguments with wildcards with their expansion.
     # If a string does not contain a wildcard, glob will return it as is.
     # Mostly important if we run this on Windows systems.
-    file_names = list()
+    file_names = []
     for arg in args.file_names:
         file_names += glob.glob(glob.escape(arg))
     for item in extra:
@@ -54,7 +54,7 @@ def Convert_To_Markdown(args=["-h"]):
         file_names.remove(sys.argv[0])
 
     # If one of the items is a folder, get its contents instead.
-    interior_files = list()
+    interior_files = []
     for f in file_names:
         if os.path.isdir(f):
             interior_files += glob.glob(f + "/*.html")

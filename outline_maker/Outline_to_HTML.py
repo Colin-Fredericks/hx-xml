@@ -161,7 +161,7 @@ def Outline_to_HTML(args):
     # Replace arguments with wildcards with their expansion.
     # If a string does not contain a wildcard, glob will return it as is.
     # Mostly important if we run this on Windows systems.
-    file_names = list()
+    file_names = []
     for arg in args.file_names:
         file_names += glob(arg)
 

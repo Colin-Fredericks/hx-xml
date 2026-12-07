@@ -1,11 +1,8 @@
+import argparse
+import glob
+import os
 import sys
 
-if sys.version_info <= (3, 0):
-    sys.exit("I am a Python 3 script. Run me with python3.")
-
-import os
-import glob
-import argparse
 from lxml import etree as ET
 
 instructions = """
@@ -28,7 +25,7 @@ def drillDown(folder, filename, root, parentage, args):
     try:
         tree = ET.parse(os.path.join(folder, (filename + ".xml")))
         root = tree.getroot()
-    except IOError:
+    except OSError:
         # If we can't get a file, try to traverse inline XML.
         ddinfo = getXMLInfo(folder, root, parentage, args)
         if ddinfo:
@@ -167,7 +164,9 @@ def getXMLInfo(folder, root, parentage, args):
 
 
 # Main function
-def NameThatPage(args=["-h"]):
+def NameThatPage(args=None):
+    if args is None:
+        args = ["-h"]
 
     # Handle arguments and flags
     parser = argparse.ArgumentParser(usage=instructions, add_help=False)
@@ -183,7 +182,7 @@ def NameThatPage(args=["-h"]):
     # Replace arguments with wildcards with their expansion.
     # If a string does not contain a wildcard, glob will return it as is.
     # Mostly important if we run this on Windows systems.
-    file_names = list()
+    file_names = []
     for arg in args.file_names:
         file_names += glob.glob(glob.escape(arg))
     for item in extra:

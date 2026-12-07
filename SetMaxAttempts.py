@@ -1,8 +1,7 @@
-# import XML libraries
-import xml.etree.ElementTree as ET
-import sys
-import os
 import argparse
+import os
+import sys
+import xml.etree.ElementTree as ET
 
 instructions = """
 To use:
@@ -105,7 +104,7 @@ for dirpath, dirnames, filenames in os.walk(args.directory):
         elif numberAttempts == "default":
             try:
                 del root.attrib["max_attempts"]
-            except:
+            except KeyError:
                 pass
 
         # For non-auto mode.

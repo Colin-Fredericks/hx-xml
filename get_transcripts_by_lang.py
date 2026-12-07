@@ -1,9 +1,7 @@
-#! usr/bin/python3
-
 import csv
 import os
-import sys
 import shutil
+import sys
 
 # Get the csv file, target language, and input folder from the command line arguments
 if len(sys.argv) != 4:
